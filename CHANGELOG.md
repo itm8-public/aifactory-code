@@ -3,6 +3,22 @@
 All notable changes. Versions follow SemVer; 0.x while the pinned build rules are a draft. A new
 FAIL rule in the build check is listed under "May fail existing projects".
 
+## 0.10.3 - 2026-11-30
+
+- The caller workflow `/aifactory-code:gate` writes describes the AI review as an optional add-on
+  in the customer's own Azure, as the aifactory-gate template does. Without it the gate runs its
+  deterministic checks as before. To add it, deploy the itm8 "AI review" add-on from the Wizard
+  into your own Azure; its outputs are the three values, `setup-repo.mjs --print-oidc` prints the
+  subject prefix the add-on needs, and `setup-repo.mjs --ai-review` turns it on. The install still
+  leaves the AI review off.
+- `/aifactory-code:gate` says the same in one line when asked about the AI review.
+
+## 0.10.2 - 2026-11-27
+
+- The starter templates pin every action to a commit SHA with its version as a comment:
+  `actions/setup-python` in the Python agent starter and `github/codeql-action` init and analyze in
+  the Python agent and web app starters. A project scaffolded from an older starter keeps working.
+
 ## 0.10.1 - 2026-11-25
 
 - `/aifactory-code:gate` writes the caller workflow of aifactory gate 0.5.0. It also grants
