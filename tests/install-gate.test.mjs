@@ -41,6 +41,11 @@ describe('install-gate', () => {
     assert.match(wf, /^  actions: read #/m, 'a push to main reuses the pull request verdict');
     assert.match(wf, /^  pull-requests: write #/m, 'the gate posts its result as one pull request comment');
     assert.doesNotMatch(wf, /\{\{/);
+    // The AI review is an optional add-on in the customer's own Azure, never hosted by itm8.
+    assert.match(wf, /^ {6}ai-review: false$/m, 'the install leaves the AI review off');
+    assert.match(wf, /The AI review is optional/);
+    assert.match(wf, /deploy the itm8 "AI review" add-on from the Wizard into your own Azure/);
+    assert.doesNotMatch(wf, /itm8's (tenant|review Foundry)|Management App|consent/);
     assert.match(callerWorkflow({ zone: 'green', level: 2, testCommand: '', nodeVersion: '24' }), /test-command: ""/);
     assert.ok(!DEPLOY_STEP.test(wf), 'the caller signs in to nothing itself, so build check AF-09 passes');
   });

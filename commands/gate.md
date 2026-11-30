@@ -14,7 +14,11 @@ be written and get a clear yes before running anything.
    - the itm8 review team handle for CODEOWNERS (itm8 gives it at onboarding).
 2. Say in plain words what the gate does: every pull request runs the tests and three scanners, and
    a fixed rule decides pass, fail or "needs a person"; nothing reaches main without it. A secret
-   check also stops commits that add a secret or a .env file.
+   check also stops commits that add a secret or a .env file. The AI review is optional and stays
+   off here; the gate works fully without it. If the person asks about it: it runs in their own
+   Azure, never at itm8. They deploy the itm8 "AI review" add-on from the Wizard (no git connection
+   needed, any time later), and its three outputs are turned on with the gate's
+   `setup-repo.mjs --ai-review`.
 3. Run:
 
    ```
