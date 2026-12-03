@@ -3,7 +3,9 @@
 // lib/command-guard.mjs. Two tiers:
 //  deny  never run: a recursive delete of /, ~, a drive root or a `..` path outside the project;
 //        a force push to main or master; a download piped into a shell; a flag that switches off
-//        permission checks; a commit or push with --no-verify.
+//        permission checks; a commit or push with --no-verify; Modern Web Guidance from npm at
+//        another version than vendor/modern-web-guidance.npm.json, or its installer (the message
+//        says what to run instead).
 //  ask   a person confirms in the permission prompt: other force pushes, git reset --hard,
 //        git clean -f, git branch -D, tag deletes, DROP and TRUNCATE sent to a database, az and
 //        Remove-Az deletes, azd down, terraform destroy, kubectl delete, Remove-Item -Recurse
@@ -34,7 +36,9 @@ function currentBranch(cwd) {
 
 const MESSAGE = {
   deny: (r) =>
-    `Blocked: ${r.what}. ${r.why} If it is really needed, a person can run it themselves in their own terminal. Do not try it another way.`,
+    r.instead
+      ? `Blocked: ${r.what}. ${r.why} ${r.instead}`
+      : `Blocked: ${r.what}. ${r.why} If it is really needed, a person can run it themselves in their own terminal. Do not try it another way.`,
   ask: (r) =>
     `Needs a person to confirm: ${r.what}. ${r.why} It does not run without that confirmation; a person can also run it themselves in their own terminal.`,
 };

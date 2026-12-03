@@ -1,6 +1,7 @@
 ---
 name: verification-before-completion
 description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+user-invocable: false
 ---
 
 Source: [obra/superpowers](https://github.com/obra/superpowers), tag v7.0.2, commit 22f0b463e7a5e579904dd6211a520321035526f7. MIT licence, Copyright (c) 2025 Jesse Vincent ([LICENSE](LICENSE)). Unchanged apart from this line.

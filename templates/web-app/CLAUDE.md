@@ -8,6 +8,14 @@
   `.aifactory/build-profile.json`.
 - With the `aifactory-code` plugin installed: use its `web-app` skill for server, database and
   AI work, `itm8-design` for UI, and run `/aifactory-code:check` before you hand over.
+<!-- @if spa -->
+- Front end: before you write or change HTML, CSS or browser API code, look up the current
+  practice with the `modern-web-guidance` skill (switched on in `.claude/settings.json`, usage data
+  off) and follow it. Its `npx` tool runs at the version `aifactory-code` pins: when the command
+  guard blocks `@latest`, rerun with the version it names. The build rules and `itm8-design` win
+  where they differ. If the skill is not installed, say so and ask the person to install
+  `modern-web-guidance@itm8-aifactory-code`; do not write front-end code from memory instead.
+<!-- @endif -->
 - Commands: `npm run dev` (server :8080 + Vite :5173), `npm run check` (lint, typecheck, tests),
   `npm run build`, `npm run db:up` / `npm run db:migrate` / `npm run db:generate` when the app
   has a database.

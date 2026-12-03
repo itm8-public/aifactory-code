@@ -8,7 +8,8 @@ This repository includes work from other projects. Each keeps its own licence.
   `22f0b463e7a5e579904dd6211a520321035526f7`
 - Files: `skills/systematic-debugging/`, `skills/test-driven-development/` and
   `skills/verification-before-completion/`
-- Changes: a source line at the top of each `SKILL.md`, and three references to other superpowers
+- Changes: a source line at the top of each `SKILL.md`, `user-invocable: false` in its
+  frontmatter (Claude uses the skill on its own; it is not in the `/` menu), and three references to other superpowers
   skills rewritten or removed. The hash of every upstream file and of every changed copy is in
   [vendor/superpowers.pin.json](vendor/superpowers.pin.json).
 - Licence: MIT. The same text is in a `LICENSE` file in each of the three folders.

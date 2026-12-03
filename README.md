@@ -5,8 +5,23 @@ AI Factory, in a customer's workload landing zone or on itm8's shared platform (
 It brings the AI Factory build rules to the first prompt, so the solution needs little change
 when itm8 takes it over.
 
-**Status: 0.7.0, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
+**Status: 0.12.1, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
 build rules it pins are draft v0.1 and not ratified yet.
+
+## Start here
+
+Three commands cover a normal day:
+
+| Command | When |
+|---|---|
+| `/aifactory-code:new` | You start a new app or agent |
+| `/aifactory-code:gate` | Once per repository, to add the required check before merge |
+| `/aifactory-code:submit` | A change is done and should go to review as a pull request |
+
+Everything else works without typing anything. The skills (rules, starters, design system, current
+versions, working discipline) are not in the `/` menu: Claude uses them on its own when the work
+calls for them. The other commands (`spec`, `plan`, `fix`, `check`, `update-rules`) are there when
+you want them; the table below lists them.
 
 ## What you get
 
@@ -27,7 +42,7 @@ build rules it pins are draft v0.1 and not ratified yet.
 | Spec Kit preset | For teams on [GitHub Spec Kit](https://github.com/github/spec-kit): the same gates and rules as a preset ([presets/speckit-aifactory](presets/speckit-aifactory/README.md)) |
 | Change gate (`GUARD.md`) | One gate before any code, in every project and in the Replatform agent: scope, stop and ask, a line per trust boundary with a refusal test, then the smallest change that fully works. Build rules first, security second, the smallest change last; plans carry it as gates G6 and G7 |
 | `/aifactory-code:gate` | Installs the itm8 AI Factory gate: a required check on every pull request (tests, three scanners, a fixed pass, fail or needs-a-person rule), CODEOWNERS for the gate files, and a secret check before every commit that works with any tool. Writes files only; itm8 turns on the ruleset |
-| `/aifactory-code:submit` | Submits a finished change for review as a pull request, in plain steps, and explains the gate's verdict. Never merges or deploys. Called `/aifactory-code:ship` before 0.9.0; that name now only points here, and it is not Claude Code's own `/ship` |
+| `/aifactory-code:submit` | Submits a finished change for review as a pull request, in plain steps, and explains the gate's verdict. Never merges or deploys. It is not Claude Code's own `/ship` |
 | `/aifactory-code:check` | A deterministic build check: PASS, FAIL or WARN per rule (`AF-01` to `AF-32`), for TypeScript, Python and Copilot packages |
 | Command guard | Checks each shell command (Bash and PowerShell) before it runs. Never runs: a recursive delete of `/`, `~`, a drive root or a `..` path outside the project; a force push to `main` or `master`; a download piped into a shell; a flag that switches off permission checks; a commit or push with `--no-verify`. Asks you first: any other force push, `git reset --hard`, `git clean -f`, `git branch -D`, tag deletes, `DROP` and `TRUNCATE` sent to a database, `az … delete`, `Remove-Az…`, `azd down`, `terraform destroy`, `kubectl delete`, `Remove-Item -Recurse -Force` outside the project, `npm publish`, `gh repo delete`, `docker system prune` |
 | Protected files guard | Asks you before Claude changes CI, deployment or infrastructure configuration: `.github/workflows/`, Azure Pipelines, GitLab and Bitbucket pipeline files, `infra/`, Bicep, Terraform, Dockerfiles, `CODEOWNERS` and branch protection files. It asks only when the file exists and git tracks it, so a new file and a brand-new project are not asked about |
@@ -162,12 +177,15 @@ identity a pull request may use, a Container App that keeps a preview revision a
 traffic, a reachable host name with its Easy Auth redirect URI, and a throwaway database created
 inside the network. Until then, nothing here deploys anywhere.
 
-## Modern web guidance (optional, third party)
+## Modern web guidance (third party, on in web apps)
 
-For current HTML, CSS and browser API practice we point to Google Chrome's
-[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) skill. It is not copied
+For current HTML, CSS and browser API practice web apps use Google Chrome's
+[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) skill. A web app made by
+`/aifactory-code:new` switches it on in its `.claude/settings.json` (with `DISABLE_TELEMETRY=1`),
+and its `CLAUDE.md` and the `web-app` skill tell Claude to look up the current practice before any
+front-end code. MCP servers, Python agents and Copilot packages do not get it. It is not copied
 into this repository (code Apache-2.0, guides CC BY 4.0). Our marketplace lists it, pinned to the
-release v1.0.1 (commit `64a6d70`):
+release v1.0.3 (commit `9eb7c28`):
 
 ```
 /plugin install modern-web-guidance@itm8-aifactory-code
@@ -191,11 +209,16 @@ Install it from one of the two only. Know this before you do:
   ```
 
   The same variable also switches off Claude Code's own usage telemetry and its feature-flag
-  fetching, so a few Claude Code features that need those flags stop working. The project
-  templates ship no `.claude/settings.json`, so nothing sets it for you.
-- **It runs code from npm.** The skill calls `npx -y modern-web-guidance@latest`: the newest
-  package, not a pinned one, on every use. The pin above covers the skill text only. It needs
-  network access and Node 22 or newer.
+  fetching, so a few Claude Code features that need those flags stop working. Web app projects set
+  it in their `.claude/settings.json`: the search queries the agent writes can name the customer's
+  product, and they should not leave itm8.
+- **It runs code from npm.** The skill text calls `npx -y modern-web-guidance@latest`. With
+  `aifactory-code` installed, the command guard blocks any version other than the one pinned in
+  `vendor/modern-web-guidance.npm.json` (1.0.3, the same release as the marketplace pin) and
+  tells Claude to run `npx -y modern-web-guidance@1.0.3 …` instead. It also blocks the tool's
+  `install`, `update` and `uninstall`, which fetch the unpinned `skills` package. `search`,
+  `list` and `retrieve` read files in the package; the only network call is the telemetry above.
+  `npx` needs network access the first time, and Node 22 or newer.
 - **Its instructions are strong.** They tell the agent to run the tool first for every front-end
   task and to ask for permission to run `npx`.
 - **The copy in the `claude-plugins-official` marketplace is an old frozen version.** Uninstall

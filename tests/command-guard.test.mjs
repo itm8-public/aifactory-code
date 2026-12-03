@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, guard, tempDir } from './helpers.mjs';
-import { RULES, findRisk, isRootOrHome, outsideProject, splitCommands } from '../lib/command-guard.mjs';
+import { RULES, WEB_GUIDANCE_VERSION, findRisk, isRootOrHome, outsideProject, splitCommands } from '../lib/command-guard.mjs';
 
 // A project on a POSIX machine and one on Windows, both on a feature branch.
 const POSIX = { cwd: '/work/app', project: '/work/app', home: '/home/dev', branch: () => 'feature/x' };
@@ -60,6 +60,14 @@ const DENY = [
   ['no-verify', 'git commit -nm "x"'],
   ['no-verify', 'git commit -a -n -m x'],
   ['no-verify', 'git push --no-verify'],
+  ['unpinned-web-guidance', 'npx -y modern-web-guidance@latest search "light dismiss dialog" --skill-version 2026_11_26-0b45137d'],
+  ['unpinned-web-guidance', 'npx.cmd -y modern-web-guidance@latest retrieve "dialog"', WINDOWS],
+  ['unpinned-web-guidance', 'pnpx modern-web-guidance search "date picker input"'],
+  ['unpinned-web-guidance', 'npm exec --yes -- modern-web-guidance@9.9.9 list'],
+  ['unpinned-web-guidance', 'pnpm dlx modern-web-guidance@latest list'],
+  ['unpinned-web-guidance', 'npx --package=modern-web-guidance@latest modern-web-guidance list'],
+  ['unpinned-web-guidance', `npx -y modern-web-guidance@${WEB_GUIDANCE_VERSION} install`],
+  ['unpinned-web-guidance', `npx -p modern-web-guidance@${WEB_GUIDANCE_VERSION} modern-web-guidance update`],
 ];
 
 const ASK = [
@@ -153,6 +161,10 @@ const PASS = [
   ['Remove-Item notes.txt', WINDOWS],
   ['Get-ChildItem -Recurse -Force', WINDOWS],
   ['Invoke-WebRequest https://example.com/x.zip -OutFile x.zip', WINDOWS],
+  [`npx -y modern-web-guidance@${WEB_GUIDANCE_VERSION} search "light dismiss dialog" --skill-version 2026_11_26-0b45137d`],
+  [`npx.cmd -y modern-web-guidance@${WEB_GUIDANCE_VERSION} retrieve "dialog,html"`, WINDOWS],
+  ['grep -rn "modern-web-guidance@latest" skills'],
+  ['npx -y prettier@3 --check .'],
 ];
 
 const bash = (command, cwd) => ({ tool_name: 'Bash', tool_input: { command }, cwd });
@@ -202,6 +214,14 @@ describe('command guard hook', () => {
     assert.equal(verdict(out), 'deny');
     assert.match(reason(out), /command guard\] Blocked: a force push to main or master\. It rewrites/);
     assert.match(reason(out), /a person can run it themselves/);
+  });
+
+  it('denies an unpinned Modern Web Guidance and names the pinned version to run instead', () => {
+    assert.match(WEB_GUIDANCE_VERSION, /^\d+\.\d+\.\d+$/);
+    const out = commandGuard(bash('npx -y modern-web-guidance@latest search "light dismiss dialog"'));
+    assert.equal(verdict(out), 'deny');
+    assert.ok(reason(out).includes(`\`modern-web-guidance@${WEB_GUIDANCE_VERSION}\` in place of`));
+    assert.doesNotMatch(reason(out), /Do not try it another way/);
   });
 
   it('asks a person to confirm, in the documented "ask" decision', () => {

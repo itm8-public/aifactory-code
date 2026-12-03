@@ -1,6 +1,7 @@
 ---
 name: test-driven-development
 description: Use when implementing any feature or bugfix, before writing implementation code
+user-invocable: false
 ---
 
 Source: [obra/superpowers](https://github.com/obra/superpowers), tag v7.0.2, commit 22f0b463e7a5e579904dd6211a520321035526f7. MIT licence, Copyright (c) 2025 Jesse Vincent ([LICENSE](LICENSE)). Modified: this line added; in `writing-good-tests.md` a reference to a skill that is not shipped here was removed.

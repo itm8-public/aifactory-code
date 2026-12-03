@@ -3,8 +3,13 @@
 This repository is a Claude Code plugin and its own marketplace
 (`.claude-plugin/marketplace.json`, `source: "./"`). The marketplace also lists one third-party
 plugin by repository, Modern Web Guidance, pinned to a release tag and a commit; `npm run check`
-refuses an entry without a full commit sha, and `npm run vendor:drift` reports a newer release. Users install it; changes here reach every
-colleague who updates, so keep them small and tested.
+refuses an entry without a full commit sha, and `npm run vendor:drift` reports a newer release.
+The npm package its skill runs with `npx` is pinned to the same release in
+`vendor/modern-web-guidance.npm.json` (version and registry integrity): the command guard denies
+any other version, `npm run check` requires the version to equal the marketplace ref, and
+`vendor:drift` reports a newer npm release. Move the ref, sha, version and integrity together, after
+reading the new package. Users install it; changes here reach every colleague who updates, so keep
+them small and tested.
 
 ## Commands
 

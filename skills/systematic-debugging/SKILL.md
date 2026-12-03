@@ -1,6 +1,7 @@
 ---
 name: systematic-debugging
 description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+user-invocable: false
 ---
 
 Source: [obra/superpowers](https://github.com/obra/superpowers), tag v7.0.2, commit 22f0b463e7a5e579904dd6211a520321035526f7. MIT licence, Copyright (c) 2025 Jesse Vincent ([LICENSE](LICENSE)). Modified: this line added; the two references to other skills name them without the `superpowers:` prefix.

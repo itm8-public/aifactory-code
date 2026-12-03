@@ -3,6 +3,59 @@
 All notable changes. Versions follow SemVer; 0.x while the pinned build rules are a draft. A new
 FAIL rule in the build check is listed under "May fail existing projects".
 
+## 0.12.1 - 2026-12-02
+
+The Modern Web Guidance tool runs at a pinned version, not `@latest`.
+
+- The skill text calls `npx -y modern-web-guidance@latest`. The command guard now blocks any
+  other version than the pinned one (1.0.3, the same release as the marketplace pin) and tells
+  Claude to rerun with that version. It also blocks the tool's `install`, `update` and
+  `uninstall`, which would fetch another unpinned package.
+- `vendor/modern-web-guidance.npm.json` holds the version and the registry's integrity hash.
+  `npm run check` requires the version to match the marketplace ref, and `npm run vendor:drift`
+  reports a newer npm release or changed bytes, so the weekly drift issue covers it.
+- `DISABLE_TELEMETRY=1` stays in the web app's `.claude/settings.json`.
+- The web app's `CLAUDE.md` and the `web-app` skill say to rerun with the version the guard
+  names. Existing web apps need no change: the guard comes with the plugin update.
+
+## 0.12.0 - 2026-11-30
+
+Web apps use Google Chrome's Modern Web Guidance for front-end code.
+
+- A web app made by `/aifactory-code:new` gets `.claude/settings.json`. It switches on
+  `aifactory-code` and `modern-web-guidance` from the `itm8-aifactory-code` marketplace, so
+  Claude Code offers to install both when the folder is trusted. It also sets
+  `DISABLE_TELEMETRY=1`, so the agent's search queries are not sent to Google. That variable also
+  switches off Claude Code's own usage telemetry.
+- The web app's `CLAUDE.md` and the `web-app` skill tell Claude to look up the current practice
+  before writing HTML, CSS or browser API code, and to stop and ask for the install rather than
+  write front-end code from memory. The build rules and `itm8-design` win where they differ.
+- MCP servers, Python agents and Copilot packages do not get it.
+- Existing web apps: add the same `.claude/settings.json` by hand; nothing changes for them on its own.
+- A scaffold test checks the file, the two plugins, the telemetry switch and the `CLAUDE.md` line.
+
+## 0.11.0 - 2026-11-30
+
+The `/` menu shows what a person types. Before, it listed all 9 commands and 12 skills.
+
+- Eleven skills carry `user-invocable: false`: `aifactory-code`, `web-app`, `mcp-server`,
+  `foundry-agent`, `copilot-agent`, `itm8-design`, `feature-specs`, `current-versions` and the
+  three working-discipline skills. Claude still uses each of them on its own when the work calls for
+  it; only the menu entry and typing `/aifactory-code:<skill>` go away. No guide told people to type
+  a skill.
+- `security-audit` stays in the menu: it is shipped unchanged under its pin.
+- Every remaining command stays typeable, so `spec`, `plan`, `fix`, `check` and `update-rules` in
+  scaffolded `CLAUDE.md` files and the specs README keep working.
+- The README opens with "Start here": `new`, `gate` and `submit`.
+- The three working-discipline skills record the frontmatter line as a local edit, with new hashes.
+- A test keeps the skills out of the menu and every command typeable.
+- `/aifactory-code:ship` is gone. It only pointed to `/aifactory-code:submit` since 0.9.0, and Claude
+  Code now offers its own `/ship` by default, so the old name only caused confusion. Type
+  `/aifactory-code:submit`.
+- The marketplace pins Google Chrome's Modern Web Guidance to v1.0.3 (was v1.0.1). The upstream diff
+  changes guides and version numbers only; the skill still runs `npx` and sends usage data unless
+  `DISABLE_TELEMETRY=1` is set.
+
 ## 0.10.3 - 2026-11-30
 
 - The caller workflow `/aifactory-code:gate` writes describes the AI review as an optional add-on

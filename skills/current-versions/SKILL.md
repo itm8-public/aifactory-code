@@ -1,6 +1,7 @@
 ---
 name: current-versions
 description: Look up the current stable version and the official documentation before writing code, instead of trusting memory. Use when adding, installing or upgrading a dependency (npm, pip, uv, NuGet, a container base image, a GitHub Action), when starting a new project or choosing a runtime, language or framework version, and when writing code against a framework, SDK, CLI or cloud API (for example Azure, Microsoft Graph, React, Fastify, FastAPI). Also use when someone asks which version to use, whether a package is still maintained or deprecated, or how to do a major upgrade.
+user-invocable: false
 ---
 
 # Current versions and current documentation

@@ -1,0 +1,9 @@
+{
+  "package": "modern-web-guidance",
+  "version": "1.0.3",
+  "integrity": "sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==",
+  "provenance": "GoogleChrome/modern-web-guidance-src, .github/workflows/publish.yml on main, commit cee1948ec7b01c87573c095703278ee80074563e",
+  "licence": "Apache-2.0 (code), CC BY 4.0 (guides)",
+  "note": "The npm package the modern-web-guidance skill runs with npx. Its skill text says @latest; the command guard denies any other version than this one and tells Claude to run npx -y modern-web-guidance@<version> instead, and it denies install, update and uninstall, which fetch the unpinned skills package. version must equal the marketplace ref without its v (the skill passes its own --skill-version). Read at 1.0.3: search, list and retrieve read bundled files only; legacy-scan runs git ls-files; the only network call is telemetry to play.googleapis.com, off with DISABLE_TELEMETRY=1. To move: read the new package (npm pack modern-web-guidance@<version>) and the upstream release diff, then change version and integrity here and ref and sha in marketplace.json together.",
+  "pinnedAt": "2026-12-02"
+}

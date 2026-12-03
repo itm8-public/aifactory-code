@@ -47,6 +47,12 @@ if (!entry || entry.source !== './') problem('marketplace.json: must list this p
 for (const p of market.plugins ?? []) {
   if (typeof p.source === 'object' && !/^[0-9a-f]{40}$/.test(p.source.sha ?? '')) problem(`marketplace.json: ${p.name} must pin its source to a full commit sha`);
 }
+// The npm package the modern-web-guidance skill runs is pinned with it, to the same release.
+const mwgNpm = readJson(join(PLUGIN_ROOT, 'vendor', 'modern-web-guidance.npm.json'));
+const mwgRef = market.plugins?.find((p) => p.name === 'modern-web-guidance')?.source?.ref;
+if (!/^\d+\.\d+\.\d+$/.test(mwgNpm.version ?? '')) problem('vendor/modern-web-guidance.npm.json: version must be an exact x.y.z');
+if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(mwgNpm.integrity ?? '')) problem('vendor/modern-web-guidance.npm.json: integrity must be the sha512 the registry lists');
+if (mwgRef !== `v${mwgNpm.version}`) problem(`vendor/modern-web-guidance.npm.json: version ${mwgNpm.version} must match the marketplace ref ${mwgRef}`);
 if (!readFileSync(join(PLUGIN_ROOT, 'CHANGELOG.md'), 'utf8').includes(`## ${plugin.version}`)) {
   problem(`CHANGELOG.md has no "## ${plugin.version}" section`);
 }

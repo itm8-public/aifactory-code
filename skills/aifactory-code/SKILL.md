@@ -1,6 +1,7 @@
 ---
 name: aifactory-code
 description: Rules and starting point for building a new itm8 AI Factory solution (web app, AI agent, MCP server, Microsoft 365 Copilot agent) that will run in a customer workload landing zone or on itm8's shared platform (ai.itm8.cloud). Use when someone starts a new app or agent, asks which stack, hosting or rules apply, asks whether something is allowed on AI Factory, or works in a repository that has .aifactory/build-profile.json. Runs the design interview, scaffolds only the chosen parts, and runs the build check.
+user-invocable: false
 ---
 
 # Build a new solution for the itm8 AI Factory

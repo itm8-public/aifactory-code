@@ -68,6 +68,15 @@ describe('scaffold', () => {
           return;
         }
         assert.equal(all.includes('src/web/main.tsx'), flags.spa);
+        // A web app switches Modern Web Guidance on, with its usage data off, and tells Claude to use it.
+        assert.equal(all.includes('.claude/settings.json'), flags.spa);
+        assert.equal(read(dir, 'CLAUDE.md').includes('modern-web-guidance'), flags.spa);
+        if (flags.spa) {
+          const settings = JSON.parse(read(dir, '.claude/settings.json'));
+          assert.equal(settings.enabledPlugins['modern-web-guidance@itm8-aifactory-code'], true);
+          assert.equal(settings.enabledPlugins['aifactory-code@itm8-aifactory-code'], true);
+          assert.equal(settings.env.DISABLE_TELEMETRY, '1');
+        }
         // The pull request verdict: in every TypeScript project, on pull requests only, never blocking.
         assert.ok(all.includes('scripts/pr-verdict.ts') && all.includes('scripts/pr-verdict.test.ts'));
         assert.match(

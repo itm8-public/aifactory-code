@@ -1,6 +1,7 @@
 ---
 name: itm8-design
 description: itm8 design system for React and TypeScript app code in AI Factory web apps - CSS tokens, self-hosted fonts, Button, Badge, Card, ServiceCard, Input, Tabs, Logo, Icon and the 5th Element, plus the brand rules for layout, colour, type and voice. Use when building, styling or reviewing UI in an app scaffolded by aifactory-code or any itm8 React web app. It covers app code only, not slides, documents, e-mail or plain HTML pages.
+user-invocable: false
 ---
 
 # itm8 design for app code

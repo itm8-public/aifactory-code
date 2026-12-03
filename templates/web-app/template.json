@@ -6,6 +6,7 @@
   },
   "only": {
     "spa": [
+      ".claude/settings.json",
       "src/web/**",
       "vite.config.ts",
       "src/server/routes/items.ts",

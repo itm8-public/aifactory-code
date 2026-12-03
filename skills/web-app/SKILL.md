@@ -1,6 +1,7 @@
 ---
 name: web-app
 description: Build or change an AI Factory web app made by aifactory-code - one container where Fastify 5 and TypeScript serve a React/Vite front end and /api routes, Easy Auth sign-in, PostgreSQL through Drizzle with Entra tokens, migrations as a separate command, optional Azure AI Foundry calls. Use for pages, API routes, tables, roles, settings, logging, AI features or tests in a repository whose .aifactory/build-profile.json lists a web app, or when someone asks for a portal, dashboard or internal tool on AI Factory.
+user-invocable: false
 ---
 
 # Work on an AI Factory web app
@@ -44,7 +45,13 @@ drizzle/                  generated SQL migrations, committed
 3. Server: a route in `src/server/routes/`, registered in `app.ts`. Validate with `parse(schema, req.body)`,
    check roles with `requireRole`, write audit rows in the same transaction.
 4. Front end: a page in `src/web/pages/`, a route in `router.tsx`, a link in `Layout.tsx`. Fetch with
-   `api()` and TanStack Query.
+   `api()` and TanStack Query. Before writing HTML, CSS or browser API code, look up the current
+   practice with the `modern-web-guidance` skill and follow it; the build rules and `itm8-design`
+   win where they differ. The project's `.claude/settings.json` switches it on with usage data off.
+   Its `npx` tool runs at the version this plugin pins: when the command guard blocks `@latest`,
+   rerun with the version it names.
+   If it is not installed, say so and ask the person to install
+   `modern-web-guidance@itm8-aifactory-code`; do not write front-end code from memory instead.
 5. Tests next to the code (`*.test.ts`), at least one per endpoint and per migration.
 6. Update `.env.example` and the README (settings, roles, outside hosts) when they change.
 7. `npm run check`, then the build check (`/aifactory-code:check`).

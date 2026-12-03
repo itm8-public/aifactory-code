@@ -1,6 +1,7 @@
 ---
 name: mcp-server
 description: Build an MCP server for the itm8 AI Factory in TypeScript - a stateless Streamable HTTP endpoint at /mcp behind Easy Auth with a fixed list of read-only, audited tools - either as its own container (--kind mcp) or as an endpoint inside a web app (--mcp). Use when exposing an app's data or tools to Microsoft 365 Copilot, Foundry agents or Claude over MCP, or when a project's .aifactory/build-profile.json has addons.mcp.
+user-invocable: false
 ---
 
 # Build an AI Factory MCP server

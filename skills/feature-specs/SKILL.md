@@ -1,6 +1,7 @@
 ---
 name: feature-specs
 description: Spec-first flow for features and bugs in an itm8 AI Factory project - specs/NNN-slug/spec.md (user stories, requirements, data and zone, success criteria, [NEEDS CLARIFICATION] markers), plan.md with the AI Factory gates a person signs off, tasks.md with tests first, and bug reports that start with a failing test. Use when someone describes a new feature, screen, integration or agent capability bigger than a small change, asks to plan or break down work, asks for a spec, or reports a bug, in a repository with .aifactory/build-profile.json or a specs/ folder. Adapted from GitHub Spec Kit.
+user-invocable: false
 ---
 
 # Feature specs: spec, plan, tasks, fix

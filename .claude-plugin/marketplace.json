@@ -14,10 +14,10 @@
       "source": {
         "source": "github",
         "repo": "GoogleChrome/modern-web-guidance",
-        "ref": "v1.0.1",
-        "sha": "64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65"
+        "ref": "v1.0.3",
+        "sha": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6"
       },
-      "description": "Third party, optional: Google Chrome's Modern Web Guidance skill, pinned to v1.0.1. Not part of this repository. Read the README first: it runs npx and sends usage data unless DISABLE_TELEMETRY=1 is set."
+      "description": "Third party: Google Chrome's Modern Web Guidance skill, pinned to v1.0.3, switched on in web apps made by aifactory-code. Not part of this repository. Read the README first: it runs npx (the aifactory-code command guard holds it to npm 1.0.3) and sends usage data unless DISABLE_TELEMETRY=1 is set."
     }
   ]
 }

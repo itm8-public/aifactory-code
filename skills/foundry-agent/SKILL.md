@@ -1,6 +1,7 @@
 ---
 name: foundry-agent
 description: Build an AI agent for the itm8 AI Factory on Azure AI Foundry models - either the agent add-on of a TypeScript web app or a standalone Python agent on Microsoft Agent Framework - with a fixed tool list, actions that wait for human approval, per-user limits and an evaluation set. Use for agents, assistants, chatbots, tool calling, model choice (GPT or Claude), evaluations and approval flows in a project whose .aifactory/build-profile.json has addons.agent, or when someone asks for an agent on AI Factory.
+user-invocable: false
 ---
 
 # Build an AI Factory agent

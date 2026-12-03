@@ -1,6 +1,7 @@
 ---
 name: copilot-agent
 description: Build a Microsoft 365 Copilot declarative agent (Microsoft 365 Agents Toolkit) that calls an itm8 AI Factory MCP server with Entra SSO and a pinned tool list - either copilot/ next to the app's own /mcp (--copilot) or a standalone project for an existing MCP server (--kind copilot). Use for Copilot, Teams or Outlook agents, declarativeAgent.json, ai-plugin.json, instructions, conversation starters, SSO registration, atk provision or publish, or when .aifactory/build-profile.json has addons.copilot.
+user-invocable: false
 ---
 
 # Build a Microsoft 365 Copilot agent

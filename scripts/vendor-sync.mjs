@@ -2,8 +2,9 @@
 // Maintainers only: third-party skills, pinned by commit and SHA-256 per file in
 // vendor/<name>.pin.json. Shipped unchanged, or with the few edits a pin records as localSha256.
 // Public GitHub repositories only, so no token is needed.
-//   npm run vendor:drift              exit 3 when an upstream branch moved, or a newer release
-//                                     than a pinned tag exists
+//   npm run vendor:drift              exit 3 when an upstream branch moved, a newer release than
+//                                     a pinned tag exists, or npm has a newer modern-web-guidance
+//                                     than vendor/modern-web-guidance.npm.json (or other bytes)
 //   npm run vendor:sync -- <name> --ref <commit|branch>
 //                                     re-download every pinned file and rewrite the pin
 // After a sync: read the upstream diff before you commit (it is instructions for an agent with a
@@ -54,6 +55,20 @@ async function drift() {
       moved++;
       console.log(`${name} (marketplace): upstream released ${latest} (pinned ${source.ref}); read the diff, then move ref and sha in marketplace.json`);
     }
+  }
+  // The npm package modern-web-guidance runs: a newer release, or a pinned version whose bytes changed.
+  const npmPin = JSON.parse(readFileSync(join(VENDOR, 'modern-web-guidance.npm.json'), 'utf8'));
+  const res = await fetch(`https://registry.npmjs.org/${npmPin.package}`);
+  if (!res.ok) throw new Error(`npm registry answered ${res.status} for ${npmPin.package}`);
+  const meta = await res.json();
+  const latest = meta['dist-tags']?.latest;
+  if (meta.versions?.[npmPin.version]?.dist?.integrity !== npmPin.integrity) {
+    moved++;
+    console.log(`${npmPin.package} (npm): ${npmPin.version} no longer has the pinned integrity; do not use it until you know why`);
+  } else if (latest === npmPin.version) console.log(`${npmPin.package} (npm): current (${latest})`);
+  else {
+    moved++;
+    console.log(`${npmPin.package} (npm): upstream published ${latest} (pinned ${npmPin.version}); read the package, then move version and integrity with the marketplace ref`);
   }
   return moved ? 3 : 0;
 }
