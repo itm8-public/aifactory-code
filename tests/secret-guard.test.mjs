@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { guard } from './helpers.mjs';
 import { findSecret } from '../lib/secrets.mjs';
 
-// Secret-shaped strings are built by concatenation so this file does not trip the guard itself.
 const PEM = '-----BEGIN ' + 'PRIVATE KEY-----\nMIIEvQ...';
 const CONN = 'Server=db.example;Pass' + 'word=Sup3rS3cretValue;';
 const GH = 'gh' + 'p_' + 'a'.repeat(36);

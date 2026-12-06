@@ -4,8 +4,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { PLUGIN_ROOT } from './helpers.mjs';
 
-// Claude Code has a built-in /ship, so the plugin's command is /aifactory-code:submit. The old
-// pointer command was removed in 0.11.0; only the changelogs name the old command.
 const OLD = 'aifactory-code:ship';
 const NEW = 'aifactory-code:submit';
 
@@ -21,8 +19,6 @@ function walk(dir, out = []) {
   return out;
 }
 
-// The `/` menu shows the commands a person types. Skills are knowledge Claude uses on its own, so
-// they stay out of the menu. security-audit is shipped unchanged under its pin, so it stays visible.
 describe('slash menu', () => {
   const fm = (rel) => /^---\n([\s\S]*?)\n---\n/.exec(text(rel))?.[1] ?? '';
   const skills = readdirSync(join(PLUGIN_ROOT, 'skills'));

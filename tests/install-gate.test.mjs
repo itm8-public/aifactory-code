@@ -18,7 +18,6 @@ function repo() {
   return dir;
 }
 
-// Built by concatenation so this file does not trip the secret guard itself.
 const GH = 'gh' + 'p_' + 'a'.repeat(36);
 
 describe('install-gate', () => {
@@ -37,11 +36,9 @@ describe('install-gate', () => {
     assert.match(wf, /level: 2 /);
     assert.match(wf, /test-command: "npm ci && npm test"/);
     assert.match(wf, /gate\.yml@v0/);
-    // gate.yml inherits these from the caller and must never ask for them itself (gate 0.5.0).
     assert.match(wf, /^  actions: read #/m, 'a push to main reuses the pull request verdict');
     assert.match(wf, /^  pull-requests: write #/m, 'the gate posts its result as one pull request comment');
     assert.doesNotMatch(wf, /\{\{/);
-    // The AI review is an optional add-on in the customer's own Azure, never hosted by itm8.
     assert.match(wf, /^ {6}ai-review: false$/m, 'the install leaves the AI review off');
     assert.match(wf, /The AI review is optional/);
     assert.match(wf, /deploy the itm8 "AI review" add-on from the Wizard into your own Azure/);

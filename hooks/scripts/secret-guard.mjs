@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-// PreToolUse guard for Write, Edit and MultiEdit:
-//  1. Writing a .env file (not .env.example) is denied: values stay with the person, never Claude.
-//  2. Content with a secret-shaped value (private key, token, password in a connection string,
-//     account key) is denied, wherever it would be written.
-// Guidance, not a security boundary. Malformed input fails open. AIFACTORY_SECRET_GUARD=off
-// turns it off for a session. The matched value is never echoed.
 import { findSecret, isAgentsToolkitEnv, isDotEnvFile } from '../../lib/secrets.mjs';
 
 const denial = (reason) =>
@@ -30,7 +24,6 @@ function contentOf(input) {
   return [];
 }
 
-/** Returns the denial JSON, or null to allow. */
 export function decide(input) {
   if (!['Write', 'Edit', 'MultiEdit'].includes(input?.tool_name)) return null;
   const file = String(input.tool_input?.file_path ?? '');
@@ -59,12 +52,10 @@ async function main() {
   try {
     input = JSON.parse(await readStdin());
   } catch {
-    return; // fail open on malformed input
+    return;
   }
   const out = decide(input);
   if (out) process.stdout.write(out);
 }
 
-main().catch(() => {
-  // fail open
-});
+main().catch(() => {});

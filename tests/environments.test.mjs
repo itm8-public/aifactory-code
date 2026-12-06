@@ -4,9 +4,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGIN_ROOT } from './helpers.mjs';
 
-// A change reaches dev only through a pull request, the gate and the pipeline; production only
-// through the pipeline with an approval; experiments go in the sandbox. The reference says it,
-// and the places people and Claude read first point to it.
 const text = (rel) => readFileSync(join(PLUGIN_ROOT, ...rel.split('/')), 'utf8').replace(/\r\n/g, '\n');
 const REF = 'skills/aifactory-code/reference/environments.md';
 

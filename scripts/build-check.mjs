@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// AI Factory build check: PASS, FAIL, WARN or WAIVED per rule id for a project folder.
-// Usage: node scripts/build-check.mjs [folder] [--json]. Exit code 1 when any rule FAILs.
-// Deterministic, read-only, no network, no dependencies.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -78,7 +75,6 @@ export function runChecks(rootDir, { today = new Date().toISOString().slice(0, 1
   if (!existsSync(rootDir) || !statSync(rootDir).isDirectory()) throw new Error(`Not a folder: ${rootDir}`);
   const ctx = projectContext(rootDir);
   const waived = waivers(ctx, today);
-  // A standalone Copilot agent is not a container: container rules do not apply.
   const noContainer = ctx.json('.aifactory/build-profile.json')?.solution?.kind === 'copilot';
   const ordered = [...RULES].sort((a, b) => a.id.localeCompare(b.id));
   const results = ordered.map((rule) => {

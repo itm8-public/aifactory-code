@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// Installs the itm8 AI Factory gate files in a project. Writes files only; the person commits them
-// in a pull request, and itm8 sets up the ruleset and environments (aifactory-gate setup script).
-//
-//   node install-gate.mjs [--dir .] --zone green|yellow|red [--level 2] [--test-command "npm ci && npm test"]
-//                         [--node-version 24] [--owner @org/aifactory-review] [--force]
-//
-// Writes:
-//   .github/workflows/aifactory-gate.yml   calls the gate's reusable workflow
-//   CODEOWNERS entries                     the gate files need the itm8 review team
-//   .aifactory/secret-check.mjs + secrets.mjs, .githooks/pre-commit   stops secrets before a commit
-// and points this clone's git hooks at .githooks.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -35,7 +24,6 @@ export function parseArgs(argv) {
   return opts;
 }
 
-/** The caller workflow with the values filled in. An empty test command means "no tests configured". */
 export function callerWorkflow({ zone, level, testCommand, nodeVersion }) {
   const template = readFileSync(join(PLUGIN_ROOT, 'lib', 'gate', 'aifactory-gate.yml'), 'utf8');
   return template
@@ -45,7 +33,6 @@ export function callerWorkflow({ zone, level, testCommand, nodeVersion }) {
     .replace('{{TEST_COMMAND}}', JSON.stringify(testCommand));
 }
 
-/** CODEOWNERS with the gate entries added once; existing lines are kept. */
 export function withGateOwners(existing, owner) {
   const lines = existing ? existing.replace(/\r\n/g, '\n').replace(/\n*$/, '').split('\n') : [];
   const missing = GATE_FILES.filter((p) => !lines.some((l) => l.split(/\s+/)[0] === p));

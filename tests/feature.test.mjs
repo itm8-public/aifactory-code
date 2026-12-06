@@ -14,7 +14,6 @@ const fillGates = (t) => t.replace(/\| \| \|$/gm, '| PASS | checked |');
 const sign = (t) => t.replace('<name>, <YYYY-MM-DD>', 'A. Reviewer, 2026-10-30');
 const af30 = (dir) => runChecks(dir, { today: DATE }).results.find((r) => r.id === 'AF-30');
 
-/** A web project with one feature that is planned, gates filled and signed. */
 function plannedProject() {
   const dir = project({ db: true });
   const { id } = newFeature(dir, { title: 'Export orders to CSV', date: DATE });

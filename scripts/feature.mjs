@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Feature specs for an AI Factory project: specs/NNN-slug/{spec,plan,tasks}.md, bug reports in
-// specs/bugs/BNNN-slug/report.md, and the `features` list in the build profile derived from them.
-// The parsers are shared with build-check rule AF-30. No dependencies. Usage: see --help.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -27,13 +24,11 @@ const HELP = `Usage: node scripts/feature.mjs <command> [options]
   --date <date>     YYYY-MM-DD (default: today)
   --json            Print the result as JSON`;
 
-/** Lower-case, ASCII, at most five words and 40 characters. */
 export function slugify(title) {
   const words = title.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) ?? [];
   return words.slice(0, 5).join('-').slice(0, 40).replace(/-+$/, '') || 'feature';
 }
 
-/** The next number after the highest one in use (gaps are not reused), as `NNN` or `BNNN`. */
 export function nextId(names, prefix = '') {
   const re = new RegExp(`^${prefix}(\\d{3})-`);
   const used = names.map((n) => re.exec(n)).filter(Boolean).map((m) => Number(m[1]));
@@ -42,16 +37,13 @@ export function nextId(names, prefix = '') {
   return `${prefix}${String(next).padStart(3, '0')}`;
 }
 
-/** Text without HTML comments and inline code, where instructions mention markers as examples. */
 const noComments = (text) => text.replace(/<!--[\s\S]*?-->/g, '');
 const prose = (text) => noComments(text).replace(/`[^`\n]*`/g, '');
 
-/** The open [NEEDS CLARIFICATION: …] questions in a spec or plan. */
 export function clarifications(text) {
   return [...prose(text ?? '').matchAll(MARKER)].map((m) => (m[1] ?? '').trim() || '(no question)');
 }
 
-/** The AI Factory gates table and sign-off line in a plan, and what is missing from them. */
 export function parseGates(text) {
   const body = noComments(text ?? '');
   const rows = {};
@@ -74,16 +66,11 @@ export function parseGates(text) {
   return { rows, signedBy: sign?.[1] ?? null, signedOn: sign?.[2] ?? null, problems };
 }
 
-/** Ticked and open tasks (`- [x] T001` / `- [ ] T001`). */
 export function taskCounts(text) {
   const t = text ?? '';
   return { done: (t.match(/^\s*- \[[xX]\] T\d{3}\b/gm) ?? []).length, open: (t.match(/^\s*- \[ \] T\d{3}\b/gm) ?? []).length };
 }
 
-/**
- * Every feature under specs/, from a project file list and a reader (shared with the build check).
- * Status: specified (spec only), planned (plan.md), in-progress (a task ticked), done (all ticked).
- */
 export function collectFeatures(files, read) {
   const ids = [...new Set(files.map((f) => FEATURE_FILE.exec(f)).filter((m) => m?.[2] === 'spec').map((m) => m[1]))].sort();
   return ids.map((id) => {
@@ -108,10 +95,8 @@ export function collectFeatures(files, read) {
   });
 }
 
-/** The entry for the build profile: what other tools (the Management app) read. */
 export const profileEntry = ({ gateProblems, ...entry }) => entry;
 
-/** Whether the profile's `features` list matches the folders. A project without specs needs none. */
 export function profileInStep(profile, features) {
   const expected = features.map(profileEntry);
   if (!profile.features && !expected.length) return true;
@@ -165,7 +150,6 @@ function checkTitle(title) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Keeps the profile's `features` in step with the folders. Returns whether it changed. */
 export function syncProfile(rootDir, { check = false } = {}) {
   const root = resolve(rootDir);
   const profile = readProfile(root);
@@ -197,7 +181,6 @@ export function newFeature(rootDir, { title, input, date = today() }) {
   return { id, files: [file], branch: `feat/${id}` };
 }
 
-/** Plain-language technical context from the build profile, for the plan. */
 export function technicalContext(profile) {
   if (!profile) return '- **Build profile**: none found; fill in the stack, storage, testing and hosting by hand';
   const kind = profile.solution?.kind;

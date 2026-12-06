@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-// Maintainers only: third-party skills, pinned by commit and SHA-256 per file in
-// vendor/<name>.pin.json. Shipped unchanged, or with the few edits a pin records as localSha256.
-// Public GitHub repositories only, so no token is needed.
-//   npm run vendor:drift              exit 3 when an upstream branch moved, a newer release than
-//                                     a pinned tag exists, or npm has a newer modern-web-guidance
-//                                     than vendor/modern-web-guidance.npm.json (or other bytes)
-//   npm run vendor:sync -- <name> --ref <commit|branch>
-//                                     re-download every pinned file and rewrite the pin
-// After a sync: read the upstream diff before you commit (it is instructions for an agent with a
-// shell), bump the plugin version and add a CHANGELOG line.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGIN_ROOT } from './scaffold.mjs';
@@ -29,7 +19,6 @@ async function github(path) {
 async function drift() {
   let moved = 0;
   for (const { name, pin } of pins()) {
-    // A pin on a release tag follows the latest release; a pin on a branch follows its head.
     if (pin.source.tag) {
       const latest = (await github(`${pin.source.repo}/releases/latest`)).tag_name;
       if (latest === pin.source.tag) console.log(`${name}: current (${latest})`);
@@ -46,7 +35,6 @@ async function drift() {
       console.log(`${name}: upstream ${pin.source.ref} moved ${pin.source.commit.slice(0, 7)} -> ${head.slice(0, 7)}; review the diff, then npm run vendor:sync -- ${name} --ref ${head}`);
     }
   }
-  // Third-party plugins the marketplace lists by repository and release tag.
   const market = JSON.parse(readFileSync(join(PLUGIN_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
   for (const { name, source } of market.plugins.filter((p) => p.source?.source === 'github' && p.source.ref)) {
     const latest = (await github(`${source.repo}/releases/latest`)).tag_name;
@@ -56,7 +44,6 @@ async function drift() {
       console.log(`${name} (marketplace): upstream released ${latest} (pinned ${source.ref}); read the diff, then move ref and sha in marketplace.json`);
     }
   }
-  // The npm package modern-web-guidance runs: a newer release, or a pinned version whose bytes changed.
   const npmPin = JSON.parse(readFileSync(join(VENDOR, 'modern-web-guidance.npm.json'), 'utf8'));
   const res = await fetch(`https://registry.npmjs.org/${npmPin.package}`);
   if (!res.ok) throw new Error(`npm registry answered ${res.status} for ${npmPin.package}`);
@@ -77,7 +64,6 @@ async function sync(name, ref) {
   const entry = pins().find((p) => p.name === name);
   if (!entry || !ref) throw new Error('Usage: npm run vendor:sync -- <name> --ref <commit|branch>');
   const { pin } = entry;
-  // A sync writes upstream bytes over the copies, which would drop edits a pin records.
   if (pin.files.some((f) => f.localSha256)) throw new Error(`${name} has local edits (localSha256 in the pin): update it by hand, as its note says`);
   const commit =(await github(`${pin.source.repo}/commits/${encodeURIComponent(ref)}`)).sha;
   for (const f of pin.files) {
@@ -97,7 +83,6 @@ async function sync(name, ref) {
 const args = process.argv.slice(2);
 const at = args.indexOf('--ref');
 const run = args.includes('--drift') ? drift() : sync(args[0], at >= 0 ? args[at + 1] : undefined);
-// exitCode, not exit(): exiting while fetch's sockets close aborts Node on Windows.
 run.then(
   (code) => {
     process.exitCode = code;

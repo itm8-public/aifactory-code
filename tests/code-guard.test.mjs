@@ -10,7 +10,6 @@ const write = (file_path, content) => ({ tool_name: 'Write', tool_input: { file_
 const denied = (out) => out?.hookSpecificOutput?.permissionDecision === 'deny';
 const reason = (out) => out?.hookSpecificOutput?.permissionDecisionReason ?? '';
 
-// Unsafe shapes that must be blocked, and the safe way to write the same thing, per file.
 const UNSAFE = [
   ['src/server/db.ts', 'tls-off', 'const ssl = { rejectUnauthorized: false };'],
   ['src/server/env.ts', 'tls-off', "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';"],

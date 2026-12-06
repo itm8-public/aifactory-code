@@ -11,7 +11,6 @@ const write = (file_path, content = 'x\n') => ({ tool_name: 'Write', tool_input:
 const verdict = (out) => out?.hookSpecificOutput?.permissionDecision ?? null;
 const reason = (out) => out?.hookSpecificOutput?.permissionDecisionReason ?? '';
 
-// Protected paths and what the guard calls them.
 const PROTECTED = [
   ['.github/workflows/ci.yml', 'a CI workflow'],
   ['azure-pipelines.yml', 'a pipeline definition'],
@@ -32,7 +31,6 @@ const PROTECTED = [
 ];
 const ORDINARY = ['src/server/app.ts', 'README.md', 'package.json', 'src/infrastructure.ts', 'docs/dockerfile-notes.md', '.github/dependabot.yml', 'src/web/Infra.tsx'];
 
-/** A git repository with the given files added (no commit is needed for git to track them). */
 function repo(files, root = tempDir()) {
   const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
   mkdirSync(root, { recursive: true });
@@ -91,7 +89,6 @@ describe('protected files guard', () => {
     for (const f of files) assert.equal(filesGuard(write(join(app, f))), null, f);
     execFileSync('git', ['init'], { cwd: app, stdio: 'ignore' });
     for (const f of files) assert.equal(filesGuard(write(join(app, f))), null, `${f} after git init`);
-    // Once the person has added the files to git, the guard asks.
     execFileSync('git', ['add', '-A'], { cwd: app, stdio: 'ignore' });
     assert.equal(verdict(filesGuard(write(join(app, 'Dockerfile')))), 'ask');
     assert.equal(filesGuard(write(join(app, 'src/server/app.ts'))), null);

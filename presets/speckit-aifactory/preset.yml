@@ -10,7 +10,6 @@ preset:
   license: "LicenseRef-itm8-source-available"
 
 requires:
-  # Verified with specify-cli 1.2.5 (CI job speckit-preset).
   speckit_version: ">=1.2.5"
 
 provides:

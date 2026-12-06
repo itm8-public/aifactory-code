@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-// PreToolUse guard for Write, Edit and MultiEdit. Active only inside an AI Factory project: a
-// folder above the file holds .aifactory/build-profile.json (built with this plugin) or
-// .aifactory/replatform-plan.json (being replatformed). It denies, in the new text only:
-//  1. infrastructure files (Bicep, Terraform, azure.yaml) and deploy steps in workflows (AF-09);
-//  2. direct calls to AI providers other than Azure AI Foundry (AF-19);
-//  3. unsafe code shapes outside tests: TLS checks off, text run as code, shell or SQL built from
-//     strings, raw HTML, CORS open to every site (AF-31).
-// Guidance, not a security boundary: the build check and CI are the gate, and the change gate in
-// GUARD.md does the thinking. Malformed input fails open. AIFACTORY_CODE_GUARD=off turns it off
-// for a session.
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { DEPLOY_STEP, DIRECT_AI, INFRA_FILE, findUnsafeCode } from '../../lib/code-guard.mjs';
@@ -38,7 +28,6 @@ function contentOf(input) {
   return [];
 }
 
-/** The AI Factory project folder that holds the file, or null. */
 export function projectRoot(file) {
   let dir = dirname(file);
   for (;;) {
@@ -49,7 +38,6 @@ export function projectRoot(file) {
   }
 }
 
-/** Returns the denial JSON, or null to allow. */
 export function decide(input) {
   if (!['Write', 'Edit', 'MultiEdit'].includes(input?.tool_name)) return null;
   const raw = String(input.tool_input?.file_path ?? '');
@@ -84,12 +72,10 @@ async function main() {
   try {
     input = JSON.parse(await readStdin());
   } catch {
-    return; // fail open on malformed input
+    return;
   }
   const out = decide(input);
   if (out) process.stdout.write(out);
 }
 
-main().catch(() => {
-  // fail open
-});
+main().catch(() => {});

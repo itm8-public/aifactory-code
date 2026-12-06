@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Self-check of the plugin repository: manifests, skill and command frontmatter, links,
-// the rules pin, and template markers. Offline, no dependencies. Exit 1 on any problem.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { PLUGIN_ROOT, applyConditions, readJson } from './scaffold.mjs';
@@ -33,7 +31,6 @@ function frontmatter(file) {
   return fields;
 }
 
-// Manifests
 const plugin = readJson(join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'));
 const market = readJson(join(PLUGIN_ROOT, '.claude-plugin', 'marketplace.json'));
 if (!/^[a-z][a-z0-9-]*$/.test(plugin.name)) problem('plugin.json: name must be kebab-case');
@@ -43,11 +40,9 @@ if (!plugin.author?.name) problem('plugin.json: author.name is missing');
 if (!market.owner?.name) problem('marketplace.json: owner.name is missing');
 const entry = market.plugins?.find((p) => p.name === plugin.name);
 if (!entry || entry.source !== './') problem('marketplace.json: must list this plugin with source "./"');
-// A plugin from another repository is pinned to a commit, so an update is a reviewed change here.
 for (const p of market.plugins ?? []) {
   if (typeof p.source === 'object' && !/^[0-9a-f]{40}$/.test(p.source.sha ?? '')) problem(`marketplace.json: ${p.name} must pin its source to a full commit sha`);
 }
-// The npm package the modern-web-guidance skill runs is pinned with it, to the same release.
 const mwgNpm = readJson(join(PLUGIN_ROOT, 'vendor', 'modern-web-guidance.npm.json'));
 const mwgRef = market.plugins?.find((p) => p.name === 'modern-web-guidance')?.source?.ref;
 if (!/^\d+\.\d+\.\d+$/.test(mwgNpm.version ?? '')) problem('vendor/modern-web-guidance.npm.json: version must be an exact x.y.z');
@@ -57,7 +52,6 @@ if (!readFileSync(join(PLUGIN_ROOT, 'CHANGELOG.md'), 'utf8').includes(`## ${plug
   problem(`CHANGELOG.md has no "## ${plugin.version}" section`);
 }
 
-// Skills and commands
 for (const dir of readdirSync(join(PLUGIN_ROOT, 'skills'))) {
   const file = join(PLUGIN_ROOT, 'skills', dir, 'SKILL.md');
   const fm = existsSync(file) ? frontmatter(file) : null;
@@ -73,7 +67,6 @@ for (const file of readdirSync(join(PLUGIN_ROOT, 'commands'))) {
   if (!fm?.description) problem(`commands/${file}: frontmatter description is missing`);
 }
 
-// Hooks
 const hooks = readJson(join(PLUGIN_ROOT, 'hooks', 'hooks.json'));
 for (const groups of Object.values(hooks.hooks)) {
   for (const g of groups) {
@@ -84,8 +77,6 @@ for (const groups of Object.values(hooks.hooks)) {
   }
 }
 
-// Relative links in Markdown (templates are checked after scaffolding, in the tests)
-// publish/overlay/ files link from their place in the public copy; the publish checks them there.
 const markdown = walk(PLUGIN_ROOT).filter((f) => f.endsWith('.md') && !rel(f).startsWith('templates/') && !rel(f).startsWith('rules/build-kit/') && !rel(f).startsWith('publish/'));
 for (const file of markdown) {
   const text = readFileSync(file, 'utf8');
@@ -96,11 +87,9 @@ for (const file of markdown) {
   }
 }
 
-// Rules pin
 for (const p of localPinProblems()) problem(`rules: ${p}`);
 for (const p of vendorPinProblems()) problem(`vendor: ${p}`);
 
-// Templates: balanced markers, and JSON that parses in every combination
 const combos = [{}, { db: true }, { db: true, ai: true }];
 for (const file of walk(join(PLUGIN_ROOT, 'templates'))) {
   if (/\.(png|jpe?g|svg|woff2?)$/i.test(file) || rel(file).includes('/locks/')) continue;
@@ -135,7 +124,6 @@ for (const dir of readdirSync(join(PLUGIN_ROOT, 'templates'))) {
   }
 }
 
-// Spec Kit preset: generated files in step, every listed file present, same version as the plugin
 for (const f of presetDrift()) problem(`presets/speckit-aifactory/${f} differs from templates/specs: run node scripts/build-preset.mjs`);
 const presetYml = readFileSync(join(PRESET_DIR, 'preset.yml'), 'utf8');
 for (const m of presetYml.matchAll(/^\s+file:\s*"([^"]+)"/gm)) {

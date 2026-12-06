@@ -12,7 +12,6 @@ export const RULES_MAX_CHARS = 12_000;
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 export const loadPin = () => readJson(join(PLUGIN_ROOT, 'rules', 'pin.json'));
 
-/** Problems with the local pinned copies, or an empty list. */
 export function localPinProblems(pin = loadPin()) {
   const problems = [];
   for (const f of pin.files) {
@@ -30,7 +29,6 @@ export function localPinProblems(pin = loadPin()) {
   return problems;
 }
 
-/** Problems with the vendored third-party skills (vendor/*.pin.json), or an empty list. */
 export function vendorPinProblems() {
   const dir = join(PLUGIN_ROOT, 'vendor');
   const problems = [];
@@ -39,7 +37,6 @@ export function vendorPinProblems() {
     if (!/^[0-9a-f]{40}$/.test(pin.source?.commit ?? '')) problems.push(`${name}: source.commit must be a full commit sha`);
     for (const f of pin.files ?? []) {
       const path = join(PLUGIN_ROOT, ...f.local.split('/'));
-      // sha256 is the upstream file; localSha256 is our copy where a pin records an edit to it.
       if (!existsSync(path)) problems.push(`${f.local} is missing (${name})`);
       else if (sha256(readFileSync(path)) !== (f.localSha256 ?? f.sha256)) problems.push(`${f.local} does not match its pinned hash (never edit it; use vendor:sync)`);
     }

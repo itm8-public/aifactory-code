@@ -68,7 +68,6 @@ describe('scaffold', () => {
           return;
         }
         assert.equal(all.includes('src/web/main.tsx'), flags.spa);
-        // A web app switches Modern Web Guidance on, with its usage data off, and tells Claude to use it.
         assert.equal(all.includes('.claude/settings.json'), flags.spa);
         assert.equal(read(dir, 'CLAUDE.md').includes('modern-web-guidance'), flags.spa);
         if (flags.spa) {
@@ -77,7 +76,6 @@ describe('scaffold', () => {
           assert.equal(settings.enabledPlugins['aifactory-code@itm8-aifactory-code'], true);
           assert.equal(settings.env.DISABLE_TELEMETRY, '1');
         }
-        // The pull request verdict: in every TypeScript project, on pull requests only, never blocking.
         assert.ok(all.includes('scripts/pr-verdict.ts') && all.includes('scripts/pr-verdict.test.ts'));
         assert.match(
           read(dir, '.github/workflows/ci.yml'),
@@ -149,7 +147,6 @@ describe('scaffold', () => {
       it('passes the build check', () => {
         const report = runChecks(dir, { today: '2026-10-29' });
         assert.equal(report.counts.FAIL, 0, JSON.stringify(report.results.filter((r) => r.status === 'FAIL')));
-        // A fresh standalone Copilot agent has no tools pinned yet: that is the one expected WARN.
         const warns = report.results.filter((r) => r.status === 'WARN').map((r) => r.id);
         assert.deepEqual(warns, flags.standalone ? ['AF-29'] : []);
         assert.equal(report.counts.SKIP, flags.standalone ? 9 : 0);

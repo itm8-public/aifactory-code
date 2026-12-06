@@ -7,8 +7,6 @@ import { runChecks } from '../scripts/build-check.mjs';
 import { newFeature, planFeature } from '../scripts/feature.mjs';
 import { cleanup, copyOf, edit, project, read, write } from './helpers.mjs';
 
-// One mutation of a clean project per rule: it must make exactly that rule report. `base` picks
-// the clean project: the full web app (default), the MCP server, or the Python agent.
 const MUTATIONS = {
   'AF-01': { run: (d) => rmSync(join(d, 'AGENTS.md')) },
   'AF-02': { run: (d) => rmSync(join(d, 'Dockerfile')) },
@@ -48,7 +46,6 @@ const MUTATIONS = {
   },
   'AF-22': { run: (d) => rmSync(join(d, 'package-lock.json')) },
   'AF-23': {
-    // An MCP server without a database that claims to have one: nothing writes an audit row.
     base: 'mcp',
     run: (d) => edit(d, '.aifactory/build-profile.json', (t) => t.replaceAll('"database": false', '"database": true')),
   },
@@ -56,7 +53,6 @@ const MUTATIONS = {
   'AF-25': { run: (d) => edit(d, 'package.json', (t) => t.replace(/\n\s*"lint": "[^"]*",/, '')) },
   'AF-26': { run: (d) => edit(d, 'evals/agent.json', (t) => JSON.stringify({ ...JSON.parse(t), cases: JSON.parse(t).cases.slice(0, 5) })) },
   'AF-28': {
-    // Dynamic discovery instead of a pinned list.
     run: (d) =>
       edit(d, 'copilot/appPackage/ai-plugin.json', (t) => {
         const plugin = JSON.parse(t);
@@ -69,7 +65,6 @@ const MUTATIONS = {
     run: (d) => write(d, 'appPackage/mcp-tools.json', JSON.stringify({ tools: [] })),
   },
   'AF-30': {
-    // A planned feature whose gates nobody has filled in or signed.
     run: (d) => {
       const { id } = newFeature(d, { title: 'Export orders', date: '2026-10-29' });
       edit(d, `specs/${id}/spec.md`, (t) => t.replace(/\[NEEDS CLARIFICATION:[^\]]*\]/g, 'answered'));
@@ -88,7 +83,6 @@ const MUTATIONS = {
   'AF-33': { run: (d) => write(d, 'src/server/lib/debug.ts', 'export const dump = (req: any) => console.log(req.body);\n') },
 };
 
-// Python agent: the same rules where a rule has a Python form.
 const PY_MUTATIONS = {
   'AF-04': (d) => edit(d, 'app/main.py', (t) => t.replaceAll('"/healthz"', '"/health"')),
   'AF-07': (d) => write(d, 'app/jobs.py', 'from apscheduler.schedulers.background import BackgroundScheduler\n'),
@@ -111,7 +105,6 @@ describe('build check', () => {
     clean.web = project({ db: true, ai: true, agent: true, mcp: true, copilot: true });
     clean.mcp = project({ kind: 'mcp' });
     clean.python = project({ kind: 'agent' });
-    // A standalone Copilot agent with its tools already pinned.
     clean.copilot = project({ kind: 'copilot', mcpUrl: 'https://tools.example.com/mcp' });
     write(clean.copilot, 'appPackage/mcp-tools.json', read(clean.web, 'copilot/appPackage/mcp-tools.json'));
     write(clean.copilot, 'appPackage/ai-plugin.json', read(clean.web, 'copilot/appPackage/ai-plugin.json'));

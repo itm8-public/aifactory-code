@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Creates a new AI Factory project from the plugin's templates: only the parts the design
-// interview chose. Deterministic, no network, no dependencies. Usage: see --help.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +9,6 @@ const MARKER = /^\s*(?:\/\/|#|<!--|\{\/\*)\s*@(if|endif)\b\s*(!?[a-z]+)?/;
 const INLINE = /<!-- @if (!?[a-z]+) -->(.*?)<!-- @endif -->/g;
 const APP_NAME = /^[a-z][a-z0-9-]{0,9}$/;
 
-/** The solution kinds: which template, and what each implies. */
 export const KINDS = {
   web: { template: 'web-app', label: 'web app', language: 'typescript' },
   mcp: { template: 'web-app', label: 'MCP server', language: 'typescript' },
@@ -70,7 +67,6 @@ function walk(dir, base = dir, out = []) {
 
 const isOn = (flags, cond) => (cond.startsWith('!') ? !flags[cond.slice(1)] : Boolean(flags[cond]));
 
-/** Keeps or drops `@if flag` / `@if !flag` blocks (nestable) and inline HTML-comment blocks. */
 export function applyConditions(text, flags) {
   const inline = text.replace(INLINE, (_, cond, body) => (isOn(flags, cond) ? body : ''));
   const stack = [];
@@ -93,7 +89,6 @@ export function applyConditions(text, flags) {
   return out.join('\n');
 }
 
-/** The template flags for a set of options. */
 export function flagsOf(o) {
   if (o.kind === 'agent') return { spa: false, db: true, ai: true, agent: true, mcp: false, copilot: false, python: true };
   if (o.kind === 'copilot') return { spa: false, db: false, ai: false, agent: false, mcp: false, copilot: true, standalone: true };
@@ -108,7 +103,6 @@ export function flagsOf(o) {
   };
 }
 
-/** Which committed npm lock file matches the dependencies these flags bring in. */
 export function lockSignature(flags) {
   return [flags.spa ? 'spa' : 'api', flags.db ? 'db' : '', flags.mcp ? 'mcp' : ''].filter(Boolean).join('-');
 }
@@ -164,7 +158,6 @@ function thisProjectBlock(o, flags, info, date) {
     `- Hosting: ${hosting}`,
     `- Personal data: ${personal}`,
     `- AI build tools on customer code: ${consent}`,
-    // Projects with pages state which browser features need no fallback (build check AF-32).
     ...(flags.spa || flags.python ? ["- Browser support: This project's Baseline target is Baseline Widely available."] : []),
     '- itm8 contact: (name)',
     '',
@@ -225,7 +218,6 @@ export function buildProfile(o, flags, info, date) {
       ? { copilot: { package: o.kind === 'copilot' ? 'appPackage' : 'copilot/appPackage', mcpUrl: o.mcpUrl ?? null, toolDiscovery: 'pinned' } }
       : {}),
     askItm8: o.askItm8.map((item) => ({ item, askedWho: null, answer: null })),
-    // Derived from specs/ by scripts/feature.mjs sync.
     features: [],
   };
 }
@@ -287,7 +279,6 @@ export function scaffold(options) {
     __TITLE__: o.title,
     __PLUGIN_VERSION__: info.version,
     __KIT_VERSION__: info.kitVersion,
-    // Copilot package: name_for_human allows 20 characters, namespace letters and digits only.
     __SHORT_NAME__: o.title.slice(0, 20).trim(),
     __NAMESPACE__: slug(o.title).replace(/-/g, '').slice(0, 30) || 'app',
     __MCP_URL__: mcpUrl,
@@ -306,7 +297,6 @@ export function scaffold(options) {
   const replaceTokens = (text) =>
     Object.entries(tokens).reduce((acc, [token, value]) => acc.split(token).join(value), text);
 
-  /** Copies one template folder to `prefix` in the project, with conditions and tokens applied. */
   function render(dir, tmpl, renderFlags, prefix = '') {
     const skip = tmpl.skip.map(globToRegExp);
     const only = Object.entries(tmpl.only ?? {}).map(([cond, globs]) => [cond, globs.map(globToRegExp)]);
@@ -330,13 +320,11 @@ export function scaffold(options) {
   mkdirSync(o.dest, { recursive: true });
   render(templateDir, manifest, flags);
 
-  // A Copilot agent next to the app's own MCP endpoint lives in copilot/.
   if (flags.copilot && o.kind !== 'copilot') {
     const copilotDir = join(PLUGIN_ROOT, 'templates', 'copilot-agent');
     render(copilotDir, readJson(join(copilotDir, 'template.json')), { addon: true, db: flags.db }, 'copilot/');
   }
 
-  // The design kit has a single source in the itm8-design skill.
   if (manifest.designKit && (manifest.designKit.when === undefined || isOn(flags, manifest.designKit.when))) {
     const kitDir = join(PLUGIN_ROOT, 'skills', 'itm8-design', 'kit');
     const include = (manifest.designKit.include ?? ['**']).map(globToRegExp);
@@ -351,13 +339,11 @@ export function scaffold(options) {
     write('package-lock.json', replaceTokens(readFileSync(join(templateDir, ...lockFile.split('/')), 'utf8')));
   }
 
-  // Feature specs (the feature-specs skill) start empty in every kind.
   write('specs/README.md', readFileSync(join(PLUGIN_ROOT, 'templates', 'specs', 'README.md'), 'utf8'));
 
   const rules = readFileSync(join(PLUGIN_ROOT, 'rules', 'build-kit', 'AGENTS.md'), 'utf8');
   const profile = buildProfile(o, flags, info, date);
   write('AGENTS.md', fillAgents(rules, thisProjectBlock(o, flags, info, date), info));
-  // AGENTS.md points to these two by name; they are copied unchanged so the pin hash still holds.
   for (const name of ['PERFORMANCE.md', 'GUARD.md']) write(name, readFileSync(join(PLUGIN_ROOT, 'rules', 'build-kit', name)));
   write('.aifactory/build-profile.json', `${JSON.stringify(profile, null, 2)}\n`);
 

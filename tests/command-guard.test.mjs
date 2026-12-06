@@ -6,12 +6,10 @@ import { join } from 'node:path';
 import { cleanup, guard, tempDir } from './helpers.mjs';
 import { RULES, WEB_GUIDANCE_VERSION, findRisk, isRootOrHome, outsideProject, splitCommands } from '../lib/command-guard.mjs';
 
-// A project on a POSIX machine and one on Windows, both on a feature branch.
 const POSIX = { cwd: '/work/app', project: '/work/app', home: '/home/dev', branch: () => 'feature/x' };
 const WINDOWS = { shell: 'powershell', cwd: 'C:\\data\\app', project: 'C:\\data\\app', home: 'C:\\Users\\dev', branch: () => 'feature/x' };
 const onMain = { ...POSIX, branch: () => 'main' };
 
-// [rule id, command, context (default: POSIX)]
 const DENY = [
   ['rm-root', 'rm -rf /'],
   ['rm-root', 'rm -rf /*'],
@@ -109,7 +107,6 @@ const ASK = [
   ['docker-system-prune', 'docker system prune -af --volumes'],
 ];
 
-// Ordinary commands, and dangerous text that is only data.
 const PASS = [
   ['git push'],
   ['git push origin feature/x'],

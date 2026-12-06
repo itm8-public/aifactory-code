@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Generates the GitHub Spec Kit preset's `append` templates from the plugin's own spec templates,
-// so the preset and /aifactory-code:spec|plan never drift. Usage: node scripts/build-preset.mjs
-// [--check]. The constitution and the implement wrapper in the preset are written by hand.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,7 +10,6 @@ const HEADER = '<!-- itm8 AI Factory preset (aifactory-code plugin). Generated f
 
 const source = (name) => readFileSync(join(SPECS, name), 'utf8');
 
-/** The `## <heading>` section of a Markdown file, up to the next `## `. */
 function section(text, heading) {
   const lines = text.split('\n');
   const start = lines.findIndex((l) => l.startsWith(`## ${heading}`));
@@ -22,7 +18,6 @@ function section(text, heading) {
   return lines.slice(start, end < 0 ? undefined : end).join('\n').trimEnd();
 }
 
-/** Published path in the preset -> content. */
 export function presetFiles() {
   const buildCheck = source('tasks.md')
     .split('\n')
@@ -52,7 +47,6 @@ export function presetFiles() {
   };
 }
 
-/** Preset files that differ from what the templates generate. */
 export function presetDrift() {
   return Object.entries(presetFiles())
     .filter(([rel, text]) => {

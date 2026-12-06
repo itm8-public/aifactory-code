@@ -1,6 +1,3 @@
-// The AI Factory build check rules. Each rule looks at the project context and returns
-// { ok: true } or { ok: false, detail, files }. Ids map to the build rules in
-// skills/aifactory-code/reference/rule-ids.md. Heuristics, not proof: a person judges WARNs.
 import { findSecret, isAgentsToolkitEnv, isDotEnvFile } from '../../lib/secrets.mjs';
 import { DEPLOY_STEP, DIRECT_AI, INFRA_FILE, findUnsafeCode } from '../../lib/code-guard.mjs';
 import { collectFeatures, profileInStep } from '../feature.mjs';
@@ -10,13 +7,11 @@ const isTest = (f) => /(^|\/)(test|tests|__tests__)\//.test(f) || /\.(test|spec)
 const isWeb = (f) => /(^|\/)(web|client|frontend|public|static)\//.test(f) || /\.(tsx|jsx)$/.test(f);
 const isConfig = (f) => /(^|\/)[^/]+\.config\.[a-z]+$/.test(f);
 
-/** The sentence that states which browser features the project may use without a fallback. */
 const BASELINE_TARGET = /This project's Baseline target is Baseline [^.\n]+\./;
 
 const pass = () => ({ ok: true });
 const fail = (detail, files = []) => ({ ok: false, detail, files: files.slice(0, 5) });
 
-/** Files whose text matches the pattern, with the first matching line. */
 function grep(ctx, files, re) {
   const hits = [];
   for (const f of files) {
@@ -29,7 +24,6 @@ function grep(ctx, files, re) {
   return hits;
 }
 
-/** Developer tooling that never ships in the image: generators, evaluation runners, the Copilot package. */
 const isTooling = (f) => /^(scripts|copilot|evals)\//.test(f);
 const serverCode = (ctx) =>
   ctx.files.filter((f) => CODE.test(f) && !isTest(f) && !isWeb(f) && !isConfig(f) && !isTooling(f));
@@ -46,7 +40,6 @@ function hasDep(ctx, names) {
   return deps.filter((d) => names.some((n) => (n.endsWith('/*') ? d.startsWith(n.slice(0, -1)) : d === n)));
 }
 
-/** FROM lines with ARG defaults resolved and build-stage aliases skipped. */
 function baseImages(text) {
   const args = {};
   const stages = new Set();
