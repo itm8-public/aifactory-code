@@ -14,7 +14,7 @@ both for one minor release.
 | AF-06 | WARN | Base images pinned by digest | Shape of the app |
 | AF-07 | FAIL | No timers or schedulers inside the server (ask itm8 about scheduled work) | Shape of the app |
 | AF-08 | WARN | No writes to the container's disk | Shape of the app |
-| AF-09 | FAIL | No infrastructure or deployment code (Bicep, Terraform, azd, deploy steps in workflows) | Build, test, dependencies |
+| AF-09 | FAIL | Infrastructure is Bicep in `infra/`: no Terraform or azd, and no workflow that signs in with a stored Azure credential instead of OIDC | Build, test, dependencies |
 | AF-10 | FAIL | `.env.example` exists, `.env` is ignored and no `.env` file is in the repository | Configuration and secrets |
 | AF-11 | FAIL | No secret-shaped values (private keys, tokens, connection strings with passwords, account keys) | Configuration and secrets |
 | AF-12 | FAIL | No key-based Azure access (`AzureKeyCredential`, `api-key` headers, `*_API_KEY` settings for Azure services) | Azure access: no keys |

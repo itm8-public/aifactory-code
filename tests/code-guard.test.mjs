@@ -72,10 +72,14 @@ describe('code guard', () => {
     }
   });
 
-  it('denies infrastructure files, deploy steps and direct AI providers', () => {
-    assert.match(reason(codeGuard(write(join(app, 'infra/main.bicep'), 'param x string'))), /AF-09/);
+  it('allows Bicep and an OIDC deploy workflow, denies Terraform, stored credentials and direct AI providers', () => {
+    assert.equal(codeGuard(write(join(app, 'infra/main.bicep'), 'param x string')), null);
+    const oidc =
+      'permissions:\n  id-token: write\nsteps:\n  - uses: azure/login@v2\n    with:\n      client-id: ${{ vars.AZURE_CLIENT_ID }}\n  - run: az deployment group create -g rg -f infra/main.bicep\n';
+    assert.equal(codeGuard(write(join(app, '.github/workflows/deploy.yml'), oidc)), null);
     assert.match(reason(codeGuard(write(join(app, 'main.tf'), ''))), /AF-09/);
-    assert.match(reason(codeGuard(write(join(app, '.github/workflows/ci.yml'), 'steps:\n  - uses: azure/login@v2\n'))), /AF-09/);
+    assert.match(reason(codeGuard(write(join(app, '.github/workflows/deploy.yml'), 'steps:\n  - uses: azure/login@v2\n    with:\n      creds: ${{ secrets.AZURE_CREDENTIALS }}\n'))), /AF-09/);
+    assert.match(reason(codeGuard(write(join(app, '.github/workflows/deploy.yml'), 'steps:\n  - run: az login --service-principal -u x -p "$S" --tenant t\n'))), /AF-09/);
     assert.equal(codeGuard(write(join(app, '.github/workflows/ci.yml'), 'steps:\n  - run: npm test\n')), null);
     assert.match(reason(codeGuard(write(join(app, 'src/server/llm.ts'), "const u = 'https://api.openai.com/v1';"))), /AF-19/);
     assert.match(reason(codeGuard(write(join(app, '.env.example'), 'OPENAI_API_KEY='))), /AF-19/);

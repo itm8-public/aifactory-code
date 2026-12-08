@@ -17,10 +17,8 @@ const MUTATIONS = {
   'AF-07': { run: (d) => edit(d, 'src/server/server.ts', (t) => `${t}\nsetInterval(() => {}, 60_000);\n`) },
   'AF-08': { run: (d) => write(d, 'src/server/lib/export.ts', "import { writeFileSync } from 'node:fs';\nwriteFileSync('/tmp/x', '');\n") },
   'AF-09': {
-    run: (d) => {
-      mkdirSync(join(d, 'infra'));
-      write(d, 'infra/main.bicep', "param location string = 'swedencentral'\n");
-    },
+    run: (d) =>
+      write(d, '.github/workflows/deploy.yml', 'jobs:\n  deploy:\n    steps:\n      - uses: azure/login@v2\n        with:\n          creds: ${{ secrets.AZURE_CREDENTIALS }}\n'),
   },
   'AF-10': { run: (d) => rmSync(join(d, '.env.example')) },
   'AF-11': { run: (d) => write(d, 'src/server/leak.ts', `export const k = \`${'-----BEGIN ' + 'PRIVATE KEY-----'}\`;\n`) },

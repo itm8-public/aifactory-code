@@ -62,7 +62,8 @@ drizzle/                  generated SQL migrations, committed
 - Secrets in code or files, keys for Azure services, direct OpenAI or Anthropic calls.
 - Migrations or `CREATE TABLE` at startup; `CREATE EXTENSION`.
 - Timers, queues or files on disk inside the server; requests longer than 30 seconds.
-- Bicep, Terraform or deploy pipelines in this repository.
-- A deploy, or a change to dev or production Azure resources with `az`, Azure MCP or ARM MCP. Dev
-  gets a change through a pull request, the gate and the pipeline; use the sandbox to experiment
+- Terraform, ARM or azd, or a workflow with a stored Azure credential. Bicep in `infra/` and one
+  deploy workflow that signs in with OIDC are fine.
+- A deploy by hand, or a change to dev or production Azure resources with `az`, Azure MCP or ARM
+  MCP. Dev gets a change through a pull request, the gate and the deploy workflow; use the sandbox to experiment
   ([environments](../aifactory-code/reference/environments.md)).

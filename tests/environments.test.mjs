@@ -15,7 +15,7 @@ describe('environments: sandbox, dev and production', () => {
     assert.match(body, /\*\*Production\*\*/);
     assert.match(body, /gate \/ verdict/);
     assert.match(body, /deploys dev on every push to `main`/);
-    assert.match(body, /approval from a person/);
+    assert.match(body, /when a person asks for production/);
     assert.match(body, /Read-only/);
     assert.match(body, /Try it in your dev environment after the check passes/);
   });

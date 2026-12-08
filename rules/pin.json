@@ -1,15 +1,15 @@
 {
-  "kitVersion": "0.2",
+  "kitVersion": "0.3",
   "source": {
     "comment": "rules/build-kit/* are mirrored byte-for-byte from itm8's internal AI Factory build-kit and are maintained by itm8. The sha256 hashes below let `npm run check` verify the shipped copies are intact. Remote re-pinning against the upstream repository is an itm8-internal maintenance step and is not part of this public copy.",
     "ref": "main",
-    "commit": "9c85dc44078fd4b21a4eda96e65d17404e51f5e4"
+    "commit": "d5e5ea2792ef31de70ae62f898bc7bea2595c088"
   },
   "files": [
     {
       "upstream": "build-kit/AGENTS.md",
       "local": "rules/build-kit/AGENTS.md",
-      "sha256": "f85e966bcd8ca5e3f2e49e56b824db3f97feac6ffb9cbac07894c0ef0a84efa2"
+      "sha256": "a665cf7f7f10611b7391e686b832f54653a301419d29fffd89dd2802b7ae4a50"
     },
     {
       "upstream": "build-kit/PERFORMANCE.md",
@@ -27,5 +27,5 @@
       "sha256": "9c249e6ef6bbb13bb084896f565a6d086ae0827805123343fcf68699471a173f"
     }
   ],
-  "pinnedAt": "2026-11-17"
+  "pinnedAt": "2026-12-08"
 }

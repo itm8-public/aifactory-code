@@ -33,12 +33,10 @@
 
 ## No preview environment per pull request
 
-The project has no deploy workflow and must not get one: the build rules keep deploy pipelines
-out of the app repository, and build check AF-09 and the code guard stop a workflow that signs in
-to Azure. When someone asks for a preview per pull request, say it is an "ask itm8" item. The
-landing zone has to provide these first:
+The deploy workflow deploys environments, not pull requests. When someone asks for a preview per
+pull request, say it is an "ask itm8" item. It needs these first:
 
-- a preview pipeline from the Wizard, with a pipeline identity that a pull request may use (today
+- a preview job in the deploy workflow, with an identity that a pull request may use (today
   the identities trust named GitHub environments only), limited to the non-production registry
   path and the non-production app;
 - the non-production Container App in multiple revision mode, so a labelled preview revision gets

@@ -1,4 +1,4 @@
-# Build, test and scan. No deployment: itm8's Wizard generates the deploy pipelines.
+# Build, test and scan. Deploying is a separate workflow that signs in with OIDC.
 name: CI
 
 on:

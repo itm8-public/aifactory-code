@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { DEPLOY_STEP, DIRECT_AI, INFRA_FILE, findUnsafeCode } from '../../lib/code-guard.mjs';
+import { DIRECT_AI, OTHER_IAC, STORED_CREDENTIAL, findUnsafeCode } from '../../lib/code-guard.mjs';
 
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts|py)$/;
 
@@ -47,14 +47,14 @@ export function decide(input) {
   if (!root) return null;
   const rel = relative(root, file).replace(/\\/g, '/');
 
-  if (INFRA_FILE.test(rel)) {
-    return denial(`Blocked: ${rel} is infrastructure code (AF-09). itm8's Wizard generates the landing zone, infrastructure and pipelines; the app repository holds none.`);
+  if (OTHER_IAC.test(rel)) {
+    return denial(`Blocked: ${rel} (AF-09). Infrastructure is Bicep in infra/, deployed by one workflow that signs in with OIDC; no Terraform or azd.`);
   }
   for (const text of contentOf(input)) {
     const lines = text.split('\n');
     if (/^\.github\/workflows\/[^/]+\.ya?ml$/.test(rel)) {
-      const i = lines.findIndex((l) => DEPLOY_STEP.test(l));
-      if (i >= 0) return denial(`Blocked: a deploy step in ${rel} (line ${i + 1} of the new text, AF-09). A workflow here only builds, tests and scans; the Wizard's pipelines deploy.`);
+      const i = lines.findIndex((l) => STORED_CREDENTIAL.test(l));
+      if (i >= 0) return denial(`Blocked: a stored Azure credential in ${rel} (line ${i + 1} of the new text, AF-09). Sign in with azure/login and OIDC: client-id, tenant-id and subscription-id from variables, and permissions id-token: write.`);
     }
     if (CODE.test(rel) || /(^|\/)\.env\.example$/.test(rel)) {
       const i = lines.findIndex((l) => DIRECT_AI.test(l));

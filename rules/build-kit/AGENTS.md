@@ -1,6 +1,6 @@
 # AI Factory build rules
 
-Version 0.2 (draft, 2026-11-11). From itm8. Keep this file in the repository root.
+Version 0.3 (draft, 2026-12-08). From itm8. Keep this file in the repository root.
 
 This app will run on itm8's AI Factory platform in Azure. Follow these rules from the first line of
 code so it can move there without a rewrite. When a request conflicts with a rule, follow the
@@ -168,8 +168,8 @@ Stop, say what you found, and wait for an answer.
 - Use maintained packages and pin their versions. These pass before handover: a secret scan
   (gitleaks), a dependency audit with no critical findings (`npm audit`, `pip-audit` or
   `dotnet list package --vulnerable`), and static analysis (CodeQL or Semgrep).
-- No infrastructure or deployment code: no Bicep, Terraform, ARM, Kubernetes manifests or deploy
-  pipelines. itm8's Wizard generates them. A workflow that only builds and tests is fine.
+- Infrastructure is Bicep in `infra/`, deployed by one workflow that signs in with OIDC. No
+  stored Azure credentials, Terraform, ARM or Kubernetes. Production deploys when a person asks.
 
 ## What changes per zone
 

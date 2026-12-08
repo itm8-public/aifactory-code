@@ -3,6 +3,24 @@
 All notable changes. Versions follow SemVer; 0.x while the pinned build rules are a draft. A new
 FAIL rule in the build check is listed under "May fail existing projects".
 
+## 0.13.0 - 2026-12-08
+
+Claude may write the app's Bicep and deploy workflow.
+
+- Build rules 0.3: infrastructure is Bicep in
+  `infra/`, deployed by one workflow that signs in with OIDC; no stored Azure credentials,
+  Terraform, ARM or Kubernetes. Production deploys when a person asks.
+- The code guard no longer blocks Bicep or a deploy workflow. It blocks Terraform and azd files
+  and a workflow that signs in with a stored Azure credential (`creds:`, `publish-profile:`,
+  `AZURE_CREDENTIALS`, a client secret, `az login -p`).
+- Build check AF-09 checks the same: "Infrastructure is Bicep, deploys sign in with OIDC". A
+  project with only an OIDC deploy workflow and Bicep now passes.
+- The skills, the templates' `CLAUDE.md` and the README say how a deploy goes: dev through the pull
+  request and the workflow, production only when a person asks for it, never by hand. Writing the
+  Bicep and the workflow follows the replatform agent's deploy step (`deploy.md`).
+- The protected files guard still asks before Claude changes a workflow or `infra/` file that git
+  already tracks.
+
 ## 0.12.1 - 2026-12-02
 
 The Modern Web Guidance tool runs at a pinned version, not `@latest`.

@@ -5,7 +5,7 @@ AI Factory, in a customer's workload landing zone or on itm8's shared platform (
 It brings the AI Factory build rules to the first prompt, so the solution needs little change
 when itm8 takes it over.
 
-**Status: 0.12.1, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
+**Status: 0.13.0, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
 build rules it pins are draft v0.1 and not ratified yet.
 
 ## Start here
@@ -47,12 +47,14 @@ you want them; the table below lists them.
 | Command guard | Checks each shell command (Bash and PowerShell) before it runs. Never runs: a recursive delete of `/`, `~`, a drive root or a `..` path outside the project; a force push to `main` or `master`; a download piped into a shell; a flag that switches off permission checks; a commit or push with `--no-verify`. Asks you first: any other force push, `git reset --hard`, `git clean -f`, `git branch -D`, tag deletes, `DROP` and `TRUNCATE` sent to a database, `az … delete`, `Remove-Az…`, `azd down`, `terraform destroy`, `kubectl delete`, `Remove-Item -Recurse -Force` outside the project, `npm publish`, `gh repo delete`, `docker system prune` |
 | Protected files guard | Asks you before Claude changes CI, deployment or infrastructure configuration: `.github/workflows/`, Azure Pipelines, GitLab and Bitbucket pipeline files, `infra/`, Bicep, Terraform, Dockerfiles, `CODEOWNERS` and branch protection files. It asks only when the file exists and git tracks it, so a new file and a brand-new project are not asked about |
 | Secret guard | Blocks Claude from writing `.env` files or secret-shaped values |
-| Code guard | In AI Factory projects only (`.aifactory/build-profile.json` or a replatform plan): blocks writing infrastructure code, direct AI providers and unsafe code (TLS checks off, `eval`, shell or SQL built from strings, raw HTML, open CORS) before it lands |
+| Code guard | In AI Factory projects only (`.aifactory/build-profile.json` or a replatform plan): blocks Terraform and azd, a workflow with a stored Azure credential, direct AI providers and unsafe code (TLS checks off, `eval`, shell or SQL built from strings, raw HTML, open CORS) before it lands |
 | `security-audit` skill | Cloudflare's source-first security audit (MIT), shipped unchanged and pinned: guidance while you build, a full audit with independent verification before hand-over |
 | `/aifactory-code:update-rules` | Updates a project's `AGENTS.md` to the rules pinned in the installed plugin |
 
-The plugin never deploys to dev or production, never writes infrastructure code and never chooses
-a zone. The Management app Wizard generates the landing zone, the infrastructure and the
+The plugin never chooses a zone. Infrastructure is Bicep in `infra/`, deployed by one workflow that
+signs in with OIDC; when the person asks to deploy, Claude writes them as the replatform agent's deploy step (`skills/replatform/reference/deploy.md` in the `aifactory-replatform` plugin) says.
+Red, a customer's Corp landing zone and shared gateways still come from the Management app Wizard,
+which generates the landing zone, the infrastructure and the
 pipelines; a person at itm8 confirms the zone.
 
 ## Where changes go: sandbox, dev and production
@@ -61,7 +63,7 @@ pipelines; a person at itm8 confirms the zone.
 |---|---|
 | Sandbox (the one-click sandbox from the Management App) | Directly. For experiments and replatforming. Claude may use Azure MCP or ARM MCP there |
 | Dev | Only through a pull request, the check `gate / verdict` and the pipeline, which deploys dev on every push to `main`. An MCP tool against dev is read-only, to diagnose |
-| Production | Only through the pipeline, with an approval from a person. The plugin never deploys to it |
+| Production | Only through the pipeline, started when a person asks for production |
 
 The plugin never suggests ARM MCP against dev or production. In plain words, Claude tells you:
 "Try it in your dev environment after the check passes." Details for Claude are in
@@ -169,13 +171,12 @@ path and check rules, so it can miss a risky change in an ordinary file. The pul
 copy of the script runs; a gate that must hold has to run outside the pull request. The plugin's
 build check is not part of a project's CI, because the plugin is not in the project.
 
-**No preview per pull request.** The scaffold has no `--preview` option. A project has no deploy
-workflow, the build rules keep deploy pipelines out of the app repository, and the build check
-(AF-09) and the code guard stop a workflow that signs in to Azure. A temporary environment per
-pull request has to come from the landing zone: a preview pipeline from the Wizard, a pipeline
+**No preview per pull request.** The scaffold has no `--preview` option, and the deploy workflow
+deploys environments, not pull requests. A temporary environment per pull request needs a preview
+job in that workflow, a pipeline
 identity a pull request may use, a Container App that keeps a preview revision away from normal
 traffic, a reachable host name with its Easy Auth redirect URI, and a throwaway database created
-inside the network. Until then, nothing here deploys anywhere.
+inside the network. Until then, a change is tried in dev after the merge.
 
 ## Modern web guidance (third party, on in web apps)
 

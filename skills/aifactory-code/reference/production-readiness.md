@@ -9,8 +9,8 @@ zone** (`.aifactory/build-profile.json`). Build to Yellow until itm8 confirms th
   after itm8 confirms it): the full list below. These are prompts a person answers, not something
   Claude decides or signs.
 
-A change reaches production only through the pipeline, with an approval from a person, after it
-has been through dev. You never deploy it and never give or ask for that approval
+A change reaches production only through the pipeline, after it has been through dev, when a
+person asks for production. You never start that run on your own
 ([environments.md](environments.md)).
 
 > Naming of the gates below is provisional; the canonical order is being set separately and will

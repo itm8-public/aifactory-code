@@ -1,5 +1,5 @@
 import { findSecret, isAgentsToolkitEnv, isDotEnvFile } from '../../lib/secrets.mjs';
-import { DEPLOY_STEP, DIRECT_AI, INFRA_FILE, findUnsafeCode } from '../../lib/code-guard.mjs';
+import { DIRECT_AI, OTHER_IAC, STORED_CREDENTIAL, findUnsafeCode } from '../../lib/code-guard.mjs';
 import { collectFeatures, profileInStep } from '../feature.mjs';
 
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|py)$/;
@@ -169,13 +169,13 @@ export const RULES = [
   {
     id: 'AF-09',
     severity: 'FAIL',
-    title: 'No infrastructure or deployment code',
+    title: 'Infrastructure is Bicep, deploys sign in with OIDC',
     check(ctx) {
-      const infra = ctx.files.filter((f) => INFRA_FILE.test(f));
+      const infra = ctx.files.filter((f) => OTHER_IAC.test(f));
       const pipelines = ctx.files.filter((f) => /(^|\/)\.github\/workflows\/[^/]+\.ya?ml$|azure-pipelines[^/]*\.ya?ml$/.test(f));
-      const deploys = grep(ctx, pipelines, DEPLOY_STEP);
-      const all = [...infra, ...deploys];
-      return all.length ? fail("Infrastructure and deploy pipelines come from itm8's Wizard, not the app repository", all) : pass();
+      const stored = grep(ctx, pipelines, STORED_CREDENTIAL);
+      const all = [...infra, ...stored];
+      return all.length ? fail('Use Bicep in infra/ and sign in with OIDC: no Terraform, azd or stored Azure credentials', all) : pass();
     },
   },
   {
