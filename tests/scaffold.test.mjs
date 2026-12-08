@@ -74,6 +74,7 @@ describe('scaffold', () => {
           const settings = JSON.parse(read(dir, '.claude/settings.json'));
           assert.equal(settings.enabledPlugins['modern-web-guidance@itm8-aifactory-code'], true);
           assert.equal(settings.enabledPlugins['aifactory-code@itm8-aifactory-code'], true);
+          assert.equal(settings.extraKnownMarketplaces['itm8-aifactory-code'].source.repo, 'itm8-public/aifactory-code');
           assert.equal(settings.env.DISABLE_TELEMETRY, '1');
         }
         assert.ok(all.includes('scripts/pr-verdict.ts') && all.includes('scripts/pr-verdict.test.ts'));

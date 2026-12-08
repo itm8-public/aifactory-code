@@ -3,6 +3,15 @@
 All notable changes. Versions follow SemVer; 0.x while the pinned build rules are a draft. A new
 FAIL rule in the build check is listed under "May fail existing projects".
 
+## 0.13.1 - 2026-12-08
+
+A new web app offers the itm8 plugins by itself.
+
+- The web app's `.claude/settings.json` also names the marketplace (`extraKnownMarketplaces`,
+  `itm8-public/aifactory-code`). When a person trusts the folder, Claude Code offers to add it and
+  install `aifactory-code` and `modern-web-guidance`. Before, that only worked when the
+  marketplace was already added, so a customer had to type the two `/plugin` lines first.
+
 ## 0.13.0 - 2026-12-08
 
 Claude may write the app's Bicep and deploy workflow.

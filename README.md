@@ -5,7 +5,7 @@ AI Factory, in a customer's workload landing zone or on itm8's shared platform (
 It brings the AI Factory build rules to the first prompt, so the solution needs little change
 when itm8 takes it over.
 
-**Status: 0.13.0, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
+**Status: 0.13.1, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
 build rules it pins are draft v0.1 and not ratified yet.
 
 ## Start here
