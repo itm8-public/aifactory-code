@@ -6,7 +6,7 @@ It brings the AI Factory build rules to the first prompt, so the solution needs 
 when itm8 takes it over.
 
 **Status: 0.13.1, pilot.** Web apps, AI agents, MCP servers and Microsoft 365 Copilot agents, with a spec-first flow per feature. The
-build rules it pins are draft v0.1 and not ratified yet.
+build rules it pins are draft 0.3 and not ratified yet.
 
 ## Start here
 
